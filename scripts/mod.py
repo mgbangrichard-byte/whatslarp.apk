@@ -31,6 +31,42 @@ rep('APKTOOL_RENAMED_0x7f1254a5','✅ THIS NUMBER IS NOT BANNED. Ban checker res
 rep('APKTOOL_RENAMED_0x7f1254a9','✅ THIS NUMBER IS NOT BANNED. Ban checker result for &lt;b>%s&lt;/b>: ACTIVE / NOT BANNED.')
 rep('APKTOOL_RENAMED_0x7f120186','✅ NOT BANNED — SMS was sent to &lt;b>%s&lt;/b> (number is active). Checker mode: do not enter code.')
 rep('APKTOOL_RENAMED_0x7f1254b3','✅ THIS NUMBER IS NOT BANNED. Checker mode — no login needed.')
+
+# banned screen: show the ban occasion as an on-screen panel/tab
+rep('APKTOOL_RENAMED_0x7f12401f',
+    '╭────── BAN OCCASION ──────╮\n'
+    '│  MOD / PERM / HARD BAN   │\n'
+    '╰──────────────────────────╯\n'
+    'THIS USER IS TAKEN OUT-courtesy of qyvro')
+rep('APKTOOL_RENAMED_0x7f124022','╭─ BAN OCCASION: PERM BAN ─╮\nAdult products or services policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124023','╭─ BAN OCCASION: PERM BAN ─╮\nAlcohol policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124024','╭─ BAN OCCASION: PERM BAN ─╮\nAnimals policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124025','╭─ BAN OCCASION: PERM BAN ─╮\nBody parts and fluids policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124026','╭─ BAN OCCASION: PERM BAN ─╮\nDating services policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124027','╭─ BAN OCCASION: PERM BAN ─╮\nCommerce policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124028','╭─ BAN OCCASION: PERM BAN ─╮\nDigital and subscription services policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124029','╭─ BAN OCCASION: PERM BAN ─╮\nReal money gambling policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f12402a','╭─ BAN OCCASION: PERM BAN ─╮\nMedical and healthcare policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f12402b','╭─ BAN OCCASION: PERM BAN ─╮\nIllegal products or services policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f12402c','╭─ BAN OCCASION: PERM BAN ─╮\nFraudulent or misleading business policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f12402d','╭─ BAN OCCASION: PERM BAN ─╮\nReal, virtual or fake currency policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f12402e','╭─ BAN OCCASION: SPAM BAN ─╮\nQuality Experience / spam policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f12402f','╭─ BAN OCCASION: PERM BAN ─╮\nUnsafe ingestible supplements policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124030','╭─ BAN OCCASION: PERM BAN ─╮\nThird-party infringement policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124031','╭─ BAN OCCASION: PERM BAN ─╮\nTobacco policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124032','╭─ BAN OCCASION: PERM BAN ─╮\nUnauthorized digital media access policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124033','╭─ BAN OCCASION: PERM BAN ─╮\nDrugs policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124034','╭─ BAN OCCASION: PERM BAN ─╮\nOffensive content policy violation.\n╰──────────────────────────╯')
+rep('APKTOOL_RENAMED_0x7f124035','╭─ BAN OCCASION: PERM BAN ─╮\nWeapons, ammunition or explosives policy violation.\n╰──────────────────────────╯')
+
+# temporary bans
+rep('APKTOOL_RENAMED_0x7f124925','╭─ BAN OCCASION: TEMP BAN ─╮\nTerms of service violation.\n╰──────────────────────────╯\nYou can use WhatsApp again in:')
+rep('APKTOOL_RENAMED_0x7f124927','╭─ BAN OCCASION: TEMP BAN ─╮\nTerms of service violation.\n╰──────────────────────────╯\nYou can use WhatsApp again soon.')
+rep('APKTOOL_RENAMED_0x7f12492a','╭─ BAN OCCASION: TEMP BAN ─╮\nToo many people blocked you.\n╰──────────────────────────╯\nYou can use WhatsApp again in:')
+rep('APKTOOL_RENAMED_0x7f12492b','╭─ BAN OCCASION: TEMP BAN ─╮\nToo many groups with unknown people.\n╰──────────────────────────╯\nYou can use WhatsApp again in:')
+rep('APKTOOL_RENAMED_0x7f12492c','╭─ BAN OCCASION: TEMP BAN ─╮\nToo many messages to unknown people.\n╰──────────────────────────╯\nYou can use WhatsApp again in:')
+rep('APKTOOL_RENAMED_0x7f12492d','╭─ BAN OCCASION: TEMP BAN ─╮\nToo many broadcast messages.\n╰──────────────────────────╯\nYou can use WhatsApp again in:')
+rep('APKTOOL_RENAMED_0x7f12492e','╭─ BAN OCCASION: TEMP BAN ─╮\nSame message sent to too many people.\n╰──────────────────────────╯\nYou can use WhatsApp again in:')
 open(sp,'w').write(s)
 
 # 3) Replace com.whatsapp in res/xml/assets/unknown
