@@ -139,6 +139,28 @@ if dick_path:
                 return True
             except Exception:
                 continue
+        # PIL fallback: args like [src,'-resize','WxH^','-gravity','center','-extent','WxH',out]
+        try:
+            from PIL import Image
+            src_img=args[0]; out=args[-1]
+            # parse size
+            size=None
+            for i,a in enumerate(args):
+                if a=='-extent' and i+1 < len(args):
+                    size=args[i+1]; break
+            if size and 'x' in size:
+                w,h=map(int,size.split('x'))
+                im=Image.open(src_img).convert('RGBA')
+                # cover
+                ratio=max(w/im.size[0], h/im.size[1])
+                nw,nh=int(im.size[0]*ratio), int(im.size[1]*ratio)
+                im=im.resize((nw,nh), Image.LANCZOS)
+                left=(nw-w)//2; top=(nh-h)//2
+                im=im.crop((left,top,left+w,top+h))
+                im.save(out)
+                return True
+        except Exception as e:
+            print('PIL fallback failed',e)
         return False
     for name,size in [('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
         out=f'res/mipmap-{name}/icon.webp'
@@ -157,9 +179,9 @@ if dick_path:
             print('bg',out)
     # chat/default wallpaper
     os.makedirs('res/drawable-nodpi',exist_ok=True)
-    magick([dick_path,'-resize','1080x1920^','-gravity','center','-extent','1080x1920','res/drawable-nodpi/dick_bg.webp'])
+    made_bg = magick([dick_path,'-resize','1080x1920^','-gravity','center','-extent','1080x1920','res/drawable-nodpi/dick_bg.webp'])
     dw='res/drawable/default_wallpaper_themed.xml'
-    if os.path.exists(dw):
+    if made_bg and os.path.exists('res/drawable-nodpi/dick_bg.webp') and os.path.exists(dw):
         open(dw,'w').write('''<?xml version="1.0" encoding="utf-8"?>
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
     android:src="@drawable/dick_bg"
@@ -167,6 +189,8 @@ if dick_path:
     android:gravity="fill" />
 ''')
         print('wallpaper ok')
+    else:
+        print('wallpaper skipped (no magick/dick_bg)')
 else:
     print('WARNING: dick.jpeg not found, skipping image replacement')
 

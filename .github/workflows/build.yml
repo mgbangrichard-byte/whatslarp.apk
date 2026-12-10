@@ -20,7 +20,10 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick wget unzip zipalign || true
+          sudo apt-get install -y --no-install-recommends imagemagick wget unzip || true
+          sudo apt-get install -y --no-install-recommends zipalign || true
+          which convert || which magick || echo "WARNING: no imagemagick binary"
+          python3 -m pip install --quiet pillow || true
           wget -q -O /usr/local/bin/apktool https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool
           wget -q -O /usr/local/bin/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
           chmod +x /usr/local/bin/apktool /usr/local/bin/apktool.jar
