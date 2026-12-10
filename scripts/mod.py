@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, shutil
+import os, re, sys, subprocess, shutil, unicodedata
 src = sys.argv[1]
 os.chdir(src)
 
@@ -28,10 +28,28 @@ def rep(name,new):
         return m.group(1) + val + m.group(3)
     s, n = re.subn(pat, _sub, s, count=1, flags=re.S)
     print(('str ' if n else 'miss ') + name)
-rep('APKTOOL_RENAMED_0x7f1254a5','✅ THIS NUMBER IS NOT BANNED. Ban checker result for &lt;b>%s&lt;/b>: ACTIVE / NOT BANNED. Login blocked in checker mode.')
-rep('APKTOOL_RENAMED_0x7f1254a9','✅ THIS NUMBER IS NOT BANNED. Ban checker result for &lt;b>%s&lt;/b>: ACTIVE / NOT BANNED.')
-rep('APKTOOL_RENAMED_0x7f120186','✅ NOT BANNED — SMS was sent to &lt;b>%s&lt;/b> (number is active). Checker mode: do not enter code.')
-rep('APKTOOL_RENAMED_0x7f1254b3','✅ THIS NUMBER IS NOT BANNED. Checker mode — no login needed.')
+
+def panel(title, rows, width=28):
+    # Same box geometry as the banned screen so both results share one tab style.
+    def dw(t):
+        return sum(2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in t)
+    inner = width - 2
+    head = ' ' + title + ' '
+    dashes = inner - dw(head)
+    left = dashes // 2
+    out = ['╭' + '─'*left + head + '─'*(dashes-left) + '╮']
+    for row in rows:
+        pad = inner - 2 - dw(row)
+        lp = pad // 2
+        out.append('│ ' + ' '*lp + row + ' '*(pad-lp) + ' │')
+    out.append('╰' + '─'*inner + '╯')
+    return '\n'.join(out)
+
+not_banned = panel('BAN RESULT', ['✅ NOT BANNED']) + '\nTHIS NUMBER IS CLEAN-courtesy of qyvro'
+rep('APKTOOL_RENAMED_0x7f1254a5', not_banned)
+rep('APKTOOL_RENAMED_0x7f1254a9', not_banned)
+rep('APKTOOL_RENAMED_0x7f120186', not_banned)
+rep('APKTOOL_RENAMED_0x7f1254b3', not_banned)
 
 # banned screen: show the ban occasion as an on-screen panel/tab
 rep('APKTOOL_RENAMED_0x7f12401f',
@@ -112,6 +130,23 @@ for smali_dir in sorted(os.listdir('.')):
                 t=t.replace('com/whatsapp','com/richardbanchck/app').replace('com.whatsapp','com.richardbanchck.app')
                 open(fp,'w').write(t)
 print('smali refs ok')
+
+# 5b) Checker mode: never submit the verification code. A clean number gets the
+# SMS/result screen but cannot complete registration or log in; banned numbers
+# are still caught earlier on the code-request response.
+vp='smali_classes12/com/richardbanchck/app/registration/app/verifyphone/VerifyPhoneNumber.smali'
+if os.path.exists(vp):
+    t=open(vp,encoding='utf-8',errors='ignore').read()
+    t2,n=re.subn(r'\.method public A5v\(Ljava/lang/String;\)V.*?\n\.end method',
+                 '.method public A5v(Ljava/lang/String;)V\n    .locals 0\n\n    return-void\n.end method',
+                 t,count=1,flags=re.S)
+    if n:
+        open(vp,'w',encoding='utf-8').write(t2)
+        print('verify no-op ok')
+    else:
+        print('WARNING: A5v verify method not found')
+else:
+    print('WARNING: VerifyPhoneNumber.smali not found')
 
 # 6) Fix $ resource names
 for root,dirs,files in os.walk('res'):
