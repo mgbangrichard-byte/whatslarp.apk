@@ -20,13 +20,14 @@ s=s.replace('<string name="APKTOOL_RENAMED_0x7f125ccb">WhatsApp</string>',
 # not-banned checker text
 def rep(name,new):
     global s
-    pat=r'(<string name="'+re.escape(name)+r'">).*?(</string>)'
-    m=re.search(pat,s,flags=re.S)
-    if m:
-        s=re.sub(pat,r'\1'+new+r'\2',s,flags=re.S)
-        print('str',name)
-    else:
-        print('miss',name)
+    # aapt collapses raw whitespace/newlines inside <string>. Quote the value to
+    # keep panel alignment and escape line breaks as \n so they survive the build.
+    val = '"' + new.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
+    pat=r'(<string name="'+re.escape(name)+r'">)(.*?)(</string>)'
+    def _sub(m):
+        return m.group(1) + val + m.group(3)
+    s, n = re.subn(pat, _sub, s, count=1, flags=re.S)
+    print(('str ' if n else 'miss ') + name)
 rep('APKTOOL_RENAMED_0x7f1254a5','✅ THIS NUMBER IS NOT BANNED. Ban checker result for &lt;b>%s&lt;/b>: ACTIVE / NOT BANNED. Login blocked in checker mode.')
 rep('APKTOOL_RENAMED_0x7f1254a9','✅ THIS NUMBER IS NOT BANNED. Ban checker result for &lt;b>%s&lt;/b>: ACTIVE / NOT BANNED.')
 rep('APKTOOL_RENAMED_0x7f120186','✅ NOT BANNED — SMS was sent to &lt;b>%s&lt;/b> (number is active). Checker mode: do not enter code.')
