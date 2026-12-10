@@ -98,6 +98,18 @@ if os.path.exists(pub):
     if n!=t: open(pub,'w').write(n)
 print('dollar fix ok')
 
+# 6b) Fix apktool decode artifact: invalid color value "0" on some attrs
+for root,dirs,files in os.walk('res'):
+    for fn in files:
+        if not fn.endswith('.xml'): continue
+        fp=os.path.join(root,fn)
+        try: t=open(fp,errors='ignore').read()
+        except: continue
+        n=re.sub(r'\s+[a-zA-Z0-9_]+:APKTOOL_[A-Z0-9_]*0x7f040119="0"', '', t)
+        if n!=t:
+            open(fp,'w').write(n)
+            print('fixed bad attr',fp)
+
 # 7) Icons/background from dick.jpeg
 dick=os.path.join(os.path.dirname(src),'..','dick.jpeg')
 # try common locations
