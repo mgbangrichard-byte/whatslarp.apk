@@ -32,10 +32,11 @@ python3 "$ROOT/scripts/mod.py" "$WORK/src"
 
 echo "== Build =="
 rm -rf "$WORK/src/build"
+# -j 1 reduces memory pressure (smali dex build)
 if [ -n "$AAPT2" ] && [ -x "$(command -v "$AAPT2" 2>/dev/null || true)" ]; then
-  $APKTOOL b --aapt "$AAPT2" -o "$WORK/unsigned.apk" "$WORK/src"
+  $APKTOOL b -j 1 --aapt "$AAPT2" -o "$WORK/unsigned.apk" "$WORK/src"
 else
-  $APKTOOL b -o "$WORK/unsigned.apk" "$WORK/src"
+  $APKTOOL b -j 1 -o "$WORK/unsigned.apk" "$WORK/src"
 fi
 
 echo "== Sign =="

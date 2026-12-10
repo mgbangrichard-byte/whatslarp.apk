@@ -33,7 +33,7 @@ jobs:
       - name: Build APK
         env:
           APKTOOL: apktool
-          JAVA_TOOL_OPTIONS: "-Xmx4g"
+          JAVA_TOOL_OPTIONS: "-Xmx6g"
         run: |
           chmod +x scripts/build.sh
           bash scripts/build.sh
