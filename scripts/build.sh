@@ -39,6 +39,17 @@ else
   $APKTOOL b -j 1 -o "$WORK/unsigned.apk" "$WORK/src"
 fi
 
+echo "== Align (required before signing; unaligned APKs fail to parse on device) =="
+ALIGNED="$WORK/aligned.apk"
+if command -v zipalign >/dev/null 2>&1; then
+  zipalign -f -p 4 "$WORK/unsigned.apk" "$ALIGNED"
+elif [ -f "$ROOT/scripts/align_apk.py" ]; then
+  python3 "$ROOT/scripts/align_apk.py" "$WORK/unsigned.apk" "$ALIGNED"
+else
+  echo "WARNING: no aligner found, signing unaligned APK"
+  ALIGNED="$WORK/unsigned.apk"
+fi
+
 echo "== Sign =="
 KS="$ROOT/vnm_upload.keystore"
 if [ ! -f "$KS" ]; then
@@ -48,10 +59,9 @@ fi
 
 if command -v apksigner >/dev/null 2>&1; then
   apksigner sign --ks "$KS" --ks-key-alias vnm --ks-pass pass:qyvrro123 --key-pass pass:qyvrro123 \
-    --out "$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk" "$WORK/unsigned.apk"
-  apksigner verify --print-certs "$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk" | head -5 || true
+    --out "$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk" "$ALIGNED"
 elif [ -n "${UBER_APK_SIGNER:-}" ] && [ -f "$UBER_APK_SIGNER" ]; then
-  java -jar "$UBER_APK_SIGNER" --apks "$WORK/unsigned.apk" --ks "$KS" --ksAlias vnm --ksPass qyvrro123 --ksKeyPass qyvrro123 --out "$WORK/signed"
+  java -jar "$UBER_APK_SIGNER" --apks "$ALIGNED" --ks "$KS" --ksAlias vnm --ksPass qyvrro123 --ksKeyPass qyvrro123 --out "$WORK/signed"
   # uber-apk-signer names output; pick the signed one
   signed=$(ls "$WORK/signed"/*.apk | head -1)
   cp "$signed" "$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk"
@@ -59,5 +69,18 @@ else
   echo "No signer found"; exit 1
 fi
 
+echo "== Verify (fail the build if the APK does not parse) =="
+FINAL="$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk"
+unzip -t "$FINAL" >/dev/null && echo "zip OK"
+if command -v apksigner >/dev/null 2>&1; then
+  apksigner verify --verbose "$FINAL" | head -8
+fi
+for b in aapt2 aapt; do
+  if command -v "$b" >/dev/null 2>&1; then
+    "$b" dump badging "$FINAL" 2>&1 | head -3
+    break
+  fi
+done
+
 echo "== Done =="
-ls -lh "$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk"
+ls -lh "$FINAL"

@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,3 +46,15 @@ jobs:
         with:
           name: QYVRO-BAN-CHECKER-WA-EDITION
           path: dist/*.apk
+
+      # Direct .apk download (GitHub artifacts arrive as a .zip, which
+      # Android refuses to parse when tapped). Latest build always lives
+      # at the banchecker-latest release.
+      - name: Publish APK to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: banchecker-latest
+          name: QYVRO Ban Checker (WA Edition) — latest
+          body: Latest automated build. Download the .apk below and install directly.
+          files: dist/*.apk
+          make_latest: true
