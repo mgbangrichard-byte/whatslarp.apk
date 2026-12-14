@@ -39,15 +39,22 @@ else
   $APKTOOL b -j 1 -o "$WORK/unsigned.apk" "$WORK/src"
 fi
 
+echo "== Store native libs (extractNativeLibs=false requires STORED .so) =="
+# apktool rebuilds libs DEFLATED. With extractNativeLibs="false" the package
+# installer rejects the APK unless every lib/*.so is stored uncompressed and
+# then 4096-aligned. zipalign alone cannot fix compressed entries.
+STORED="$WORK/stored.apk"
+python3 "$ROOT/scripts/native_libs.py" "$WORK/unsigned.apk" "$STORED"
+
 echo "== Align (required before signing; unaligned APKs fail to parse on device) =="
 ALIGNED="$WORK/aligned.apk"
 if command -v zipalign >/dev/null 2>&1; then
-  zipalign -f -p 4 "$WORK/unsigned.apk" "$ALIGNED"
+  zipalign -f -p 4 "$STORED" "$ALIGNED"
 elif [ -f "$ROOT/scripts/align_apk.py" ]; then
-  python3 "$ROOT/scripts/align_apk.py" "$WORK/unsigned.apk" "$ALIGNED"
+  python3 "$ROOT/scripts/align_apk.py" "$STORED" "$ALIGNED"
 else
   echo "WARNING: no aligner found, signing unaligned APK"
-  ALIGNED="$WORK/unsigned.apk"
+  ALIGNED="$STORED"
 fi
 
 echo "== Sign =="
@@ -72,12 +79,63 @@ fi
 echo "== Verify (fail the build if the APK does not parse) =="
 FINAL="$OUT/QYVRO_BAN_CHECKER_WA_EDITION.apk"
 unzip -t "$FINAL" >/dev/null && echo "zip OK"
-if command -v apksigner >/dev/null 2>&1; then
-  apksigner verify --verbose "$FINAL" | head -8
+
+# extractNativeLibs=false: any compressed .so makes the APK unparseable.
+python3 - "$FINAL" <<'PY'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+bad = [i.filename for i in z.infolist()
+       if i.filename.endswith('.so') and i.compress_type != zipfile.ZIP_STORED]
+if bad:
+    print('FATAL: native libs are compressed:', bad)
+    sys.exit(1)
+print('native libs stored OK')
+PY
+
+# Alignment is the #1 cause of "Problem parsing the package": with
+# extractNativeLibs=false every stored .so must be 4096-aligned and
+# resources.arsc 4-aligned. zipalign -c verifies exactly that, so make
+# it a hard failure instead of a warning.
+if command -v zipalign >/dev/null 2>&1; then
+  zipalign -c -p 4 "$FINAL" || { echo "FATAL: APK is not aligned"; exit 1; }
+  echo "align OK (so=4096, other=4)"
+else
+  python3 - "$FINAL" <<'PY'
+import struct, sys, zipfile
+blob = open(sys.argv[1], 'rb').read()
+z = zipfile.ZipFile(sys.argv[1])
+bad = []
+for i in z.infolist():
+    if i.compress_type != 0 or not (i.filename.endswith('.so') or i.filename == 'resources.arsc'):
+        continue
+    pos = i.header_offset
+    if blob[pos:pos + 4] != b'PK\x03\x04':
+        bad.append((i.filename, 'bad local header', 0))
+        continue
+    # read filename/extra lengths from the LOCAL header: the central
+    # directory copy of the extra field is not padded the same way.
+    nlen, elen = struct.unpack_from('<HH', blob, pos + 26)
+    off = pos + 30 + nlen + elen
+    need = 4096 if i.filename.endswith('.so') else 4
+    if off % need:
+        bad.append((i.filename, off % need, need))
+if bad:
+    print('FATAL: misaligned entries:', bad[:5])
+    sys.exit(1)
+print('align OK (python check)')
+PY
 fi
+
+if command -v apksigner >/dev/null 2>&1; then
+  apksigner verify --verbose "$FINAL" | head -8 || exit 1
+else
+  echo "WARNING: apksigner not installed, signature scheme not verified"
+fi
+
 for b in aapt2 aapt; do
   if command -v "$b" >/dev/null 2>&1; then
-    "$b" dump badging "$FINAL" 2>&1 | head -3
+    "$b" dump badging "$FINAL" >/dev/null || { echo "FATAL: $b cannot parse the APK"; exit 1; }
+    echo "manifest OK ($b)"
     break
   fi
 done

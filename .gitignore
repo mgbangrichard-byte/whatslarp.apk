@@ -1,3 +1,5 @@
 build_work/
 dist/
 *.idsig
+__pycache__/
+*.pyc

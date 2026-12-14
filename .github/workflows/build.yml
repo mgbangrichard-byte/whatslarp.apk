@@ -24,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends imagemagick wget unzip || true
-          sudo apt-get install -y --no-install-recommends zipalign || true
+          sudo apt-get install -y --no-install-recommends zipalign apksigner aapt || true
           which convert || which magick || echo "WARNING: no imagemagick binary"
           python3 -m pip install --quiet pillow || true
           wget -q -O /usr/local/bin/apktool https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool
